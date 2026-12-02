@@ -27,13 +27,18 @@ def split_dataset(input_path: str, output_dir: str):
         stratify=train_val['stratify_col']
     )
     
-    
-    train.to_parquet(f"{output_dir}/train.parquet", index=False)
-    val.to_parquet(f"{output_dir}/val.parquet", index=False)
-    test.to_parquet(f"{output_dir}/test.parquet", index=False)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    train_path = f"{output_dir}/train.parquet"
+    val_path = f"{output_dir}/val.parquet"
+    test_path = f"{output_dir}/test.parquet"
+    train.to_parquet(train_path, index=False)
+    val.to_parquet(val_path, index=False)
+    test.to_parquet(test_path, index=False)
     
     print(f"Train: {len(train)}, Val: {len(val)}, Test: {len(test)}")
-
+    return Path(train_path),Path(val_path),Path(test_path)
 
 if __name__ == "__main__":
     split_dataset(config.AG_NEWS_OUTPUT_DATASET_PATH,Path("src\\datasets_out_split\\ag_news"))
+    split_dataset(config.LYR_OUTPUT_DATASET_PATH,Path("src\\datasets_out_split\\LYR"))
+    split_dataset(config.CARER_OUTPUT_DATASET_PATH,Path("src\\datasets_out_split\\CARER"))
