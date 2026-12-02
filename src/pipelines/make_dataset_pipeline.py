@@ -102,10 +102,8 @@ def make_dataset_pipeline(input_path: Path, output_dir: Path,label_map:dict):
     input_iter = s1_pair_generator.s1_pair_generator(input_path,raw_hash_path) # (1)
     llm_iter = s2_llm_responce_generator.s2_llm_response_generator(input_iter,label_map) # (2)
 
-    try:
-        s3_save_results_to_jsonl.s3_save_results_to_jsonl(llm_iter, raw_jsonl_path) # (3.1) (3.2)
-    finally:
-        convert_jsonl_to_parquet.convert_jsonl_to_parquet(raw_jsonl_path,raw_parquet_path) # (4)    
+    s3_save_results_to_jsonl.s3_save_results_to_jsonl(llm_iter, raw_jsonl_path) # (3.1) (3.2)
+
     
 if __name__ == "__main__":
     input_file = config.LYR_TRAIN_PATH
