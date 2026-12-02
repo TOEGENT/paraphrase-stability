@@ -1,78 +1,87 @@
 from pathlib import Path
 
 from utils.for_analys import analyze_preds
-import predictors
 import pandas as pd
+import importlib
+import sys
 def train_predict_analyze_pipe(
     train_path: Path,
-    val_path: Path,
-    output_dir:Path,
-    predictor
+    val_paths: list[Path],
+    predictions_dir:Path,
+    predictors_dir:Path,
+    binary
 ):
 
-    # Predictor directory
-    predictor_dir =output_dir
-    predictor_dir.mkdir(parents=True, exist_ok=True)
-
-    # Predictions
-    train_predictions,val_predictions = predictor(train_path,val_path)
-
-    # Save predictions
-    train_pred_path = predictor_dir / "train_predictions.parquet"
-    val_pred_path = predictor_dir / "val_predictions.parquet"
-
-    train_predictions.to_parquet(train_pred_path, index=False)
-    val_predictions.to_parquet(val_pred_path, index=False)
-
-    # Analyze predictions
-    analyze_preds.analyze_preds(
-        y_data_path=train_path,
-        pred_data_path=train_pred_path,
-        split = "train"
-    )
-
-    analyze_preds.analyze_preds(
-        y_data_path=val_path,
-        pred_data_path=val_pred_path,
-        split = "val"
-    )
-
-from pathlib import Path
-import importlib.util
-import sys
-
-if __name__ == "__main__":
-
-    
-    train_path = Path("src\\datasets_out_split\\ag_news\\train.parquet")
-    val_path = Path("src\\datasets_out_split\\ag_news\\val.parquet")
-
-    predictors_dir = Path("src/predictors")
-    predictions_base = Path("src/predictions")
-
-    
-    predictors_dir = Path("src/predictors")
-    
     for module_file in sorted(predictors_dir.glob("*.py")):
+
+
+
         if module_file.stem.startswith("__"): 
             continue
-        output_dir = predictions_base / module_file.stem
-        if output_dir.exists():
-            print(f"⏭️ {module_file.stem} уже существует, пропускаем")
-            continue
-        # Динамический импорт модуля по пути к файлу
-        spec = importlib.util.spec_from_file_location(module_file.stem, module_file)
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[module_file.stem] = module
-        spec.loader.exec_module(module)
-        
-        # Проверка наличия функции
-        if not hasattr(module, "train_predict"):
-            print(f"⚠️ {module_file.stem}: нет функции train_predict, пропускаем")
-            continue
-            
+        prediction_output_dir = predictions_dir / module_file.stem
+        train_pred_path = prediction_output_dir/ "train_predictions.parquet"
+        val_pred_dir = prediction_output_dir / "val_predictions"
 
-        print(f"\n🚀 Running {module_file.stem}...")
-        train_predict_analyze_pipe(
-            train_path, val_path, output_dir, module.train_predict
+        if not prediction_output_dir.exists():
+            print(f"⏭️ {module_file.stem} не уже существует, обучаем")
+            # Динамический импорт модуля по пути к файлу
+            spec = importlib.util.spec_from_file_location(module_file.stem, module_file)
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[module_file.stem] = module
+            spec.loader.exec_module(module)
+            # Проверка наличия функции
+            if not hasattr(module, "train_predict"):
+                print(f"⚠️ {module_file.stem}: нет функции train_predict, пропускаем")
+                continue
+
+            # Predictions
+            prediction_output_dir.mkdir(parents=True,exist_ok=True)
+
+            train_predictions,vals_predictions = module.train_predict(train_path,val_paths)
+
+
+            # Save predictions
+            val_pred_dir.mkdir(parents=True,exist_ok=True)
+
+            if len(val_paths)!=len(vals_predictions):
+                raise ValueError(
+                    f"Количество val_paths ({len(val_paths)}) "
+                    f"не совпадает с количеством vals_predictions ({len(vals_predictions)})"
+                )
+            for val_path,val_predictions in zip(val_paths,vals_predictions):
+
+                dataset_name = val_path.parent.parent.name
+                val_pred_path = val_pred_dir / f"{dataset_name}_val_preds.parquet"
+
+                val_predictions = pd.DataFrame({"prediction": val_predictions})
+                val_predictions.to_parquet(val_pred_path, index=False)
+ 
+
+                    # Save predictions
+            train_predictions = pd.DataFrame({"prediction": train_predictions})
+
+            train_predictions.to_parquet(train_pred_path, index=False)
+
+        print(f"Вычисляем метрики для {module_file.stem}")
+        for val_path in val_paths:
+
+            dataset_name = val_path.parent.parent.name
+            val_pred_path = val_pred_dir / f"{dataset_name}_val_preds.parquet"
+
+            analyze_preds.analyze_preds(
+                y_data_path=val_path,
+                pred_data_path=val_pred_path,
+                split = "val",
+                binary = binary,
+                name = dataset_name
+            )  
+        # Analyze predictions
+        analyze_preds.analyze_preds(
+            y_data_path=train_path,
+            pred_data_path=train_pred_path,
+            split = "train",
+            binary = binary
         )
+
+
+
