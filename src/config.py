@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-BINARY_THRESHOLD = 0.8
+BINARY_THRESHOLD = 0.51
 
 LYR_LABEL_MAP = {
     0: "Negative", 1: "Positive", 
