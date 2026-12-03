@@ -5,7 +5,7 @@ from sklearn.preprocessing import StandardScaler
 from sentence_transformers import SentenceTransformer
 from pathlib import Path
 
-def train_predict(train_path: Path, val_paths: list[Path]):
+def train_predict(train_path: Path, val_paths: list[Path], test_paths: list[Path]):
     # 1. Загрузка модели эмбеддингов
     print("Loading embedding model...")
     model_emb = SentenceTransformer('all-MiniLM-L6-v2')
@@ -13,8 +13,9 @@ def train_predict(train_path: Path, val_paths: list[Path]):
     # 2. Загрузка данных
     train_df = pd.read_parquet(train_path)
     vals = [pd.read_parquet(val_path) for val_path in val_paths]
+    tests = [pd.read_parquet(test_path) for test_path in test_paths]
 
-    # 3. Бинарный таргет (уже содержит 0 и 1)
+    # 3. Бинарный таргет
     y_train = train_df["k_over_N"].values.astype(int)
 
     # 4. Эмбеддинги
@@ -33,14 +34,21 @@ def train_predict(train_path: Path, val_paths: list[Path]):
         for val in vals
     ]
 
+    print("Creating embeddings for Test...")
+    X_tests = [
+        model_emb.encode(
+            (test["prompt"] + " " + test["answer"]).tolist(),
+            show_progress_bar=True
+        )
+        for test in tests
+    ]
+
     # 5. Масштабирование
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
 
-    X_vals_scaled = [
-        scaler.transform(X_val)
-        for X_val in X_vals
-    ]
+    X_vals_scaled = [scaler.transform(X_val) for X_val in X_vals]
+    X_tests_scaled = [scaler.transform(X_test) for X_test in X_tests]
 
     # 6. Обучение MLPClassifier
     model = MLPClassifier(
@@ -59,9 +67,7 @@ def train_predict(train_path: Path, val_paths: list[Path]):
     # 7. Предсказание
     train_preds = model.predict(X_train_scaled)
 
-    vals_preds = [
-        model.predict(X_val_scaled)
-        for X_val_scaled in X_vals_scaled
-    ]
+    vals_preds = [model.predict(X_val_scaled) for X_val_scaled in X_vals_scaled]
+    tests_preds = [model.predict(X_test_scaled) for X_test_scaled in X_tests_scaled]
 
-    return train_preds, vals_preds
+    return train_preds, vals_preds, tests_preds

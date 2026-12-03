@@ -3,10 +3,11 @@ from sklearn.linear_model import LinearRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from pathlib import Path
 
-def train_predict(train_path: Path, val_paths: list[Path]):
+def train_predict(train_path: Path, val_paths: list[Path], test_paths: list[Path]):
     # 1. Загрузка
     train_df = pd.read_parquet(train_path)
     vals = [pd.read_parquet(val_path) for val_path in val_paths]
+    tests = [pd.read_parquet(test_path) for test_path in test_paths]
 
     # 2. Векторизация
     vectorizer = TfidfVectorizer(max_features=5000)
@@ -14,6 +15,7 @@ def train_predict(train_path: Path, val_paths: list[Path]):
     y_train = train_df["k_over_N"].values
 
     X_vals = [vectorizer.transform(val["prompt"] + " " + val["answer"]) for val in vals]
+    X_tests = [vectorizer.transform(test["prompt"] + " " + test["answer"]) for test in tests]
 
     # 3. Обучение Linear Regression
     model = LinearRegression()
@@ -22,6 +24,6 @@ def train_predict(train_path: Path, val_paths: list[Path]):
     # 4. Предсказание
     train_preds = model.predict(X_train)
     vals_preds = [model.predict(X_val) for X_val in X_vals]
+    tests_preds = [model.predict(X_test) for X_test in X_tests]
 
-    return train_preds, vals_preds
-
+    return train_preds, vals_preds, tests_preds
