@@ -1,0 +1,22 @@
+{
+    "roc_auc": 0.5815015151365597,
+    "accuracy": 0.5390625,
+    "f1_class0": 0.2891566265060241,
+    "precision_class0": 0.967741935483871,
+    "recall_class0": 0.16997167138810199,
+    "f1_class1": 0.6589595375722543,
+    "precision_class1": 0.4930795847750865,
+    "recall_class1": 0.9930313588850174,
+    "positive_rate_pred": 0.903125,
+    "positive_rate_true": 0.4484375,
+    "confusion_matrix": [
+        [
+            60,
+            293
+        ],
+        [
+            2,
+            285
+        ]
+    ]
+}
