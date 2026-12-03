@@ -42,11 +42,12 @@ for input_file, output_folder, label_map in zip(inputs_file,outputs_folder,label
     print(inputs_file,output_folder)
     parquet_path = Path(output_folder) / f"{config.DATASET_OUTPUT_NAME}.parquet"
     jsonl_path = Path(output_folder) / f"{config.DATASET_OUTPUT_NAME}.jsonl"
-    analyze_label_dataset.analyze_k_stability(jsonl_path)
 
 
     convert_jsonl_to_parquet.convert_jsonl_to_parquet(jsonl_path,parquet_path)
-    binary_parquet_path = make_k_binary.make_k_binary(parquet_path,threshold=0.8)
+    analyze_label_dataset.analyze_k_stability(parquet_path)
+
+    binary_parquet_path = make_k_binary.make_k_binary(parquet_path,threshold=config.BINARY_THRESHOLD)
     cont_k_dir = Path(f"{output_folder}\\datasets_out_split_continuous_k")
     binary_k_dir = Path(f"{output_folder}\\datasets_out_split_binary_k")
     train_cont_k_path,val_cont_k_path,test_cont_k_path=split_dataset.split_dataset(parquet_path,cont_k_dir)
@@ -72,10 +73,10 @@ for train_binar_k_path,train_cont_k_path in zip(binary_train_paths,cont_train_pa
     predictions_dir_binary_k.mkdir(parents=True,exist_ok=True)
 
     train_predict_analyze_pipe.train_predict_analyze_pipe(
-        train_cont_k_path, cont_val_paths, predictions_dir_cont_k,predictors_dir_cont_k,binary=False
+        train_cont_k_path, cont_val_paths,cont_test_paths, predictions_dir_cont_k,predictors_dir_cont_k,binary=False
     )
     train_predict_analyze_pipe.train_predict_analyze_pipe(
-        train_binar_k_path, binary_val_paths, predictions_dir_binary_k,predictors_dir_binary_k,binary=True
+        train_binar_k_path, binary_val_paths,cont_test_paths, predictions_dir_binary_k,predictors_dir_binary_k,binary=True
     )
 
     
