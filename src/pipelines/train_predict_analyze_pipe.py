@@ -7,6 +7,7 @@ import sys
 def train_predict_analyze_pipe(
     train_path: Path,
     val_paths: list[Path],
+    test_paths:list[Path],
     predictions_dir:Path,
     predictors_dir:Path,
     binary
@@ -21,6 +22,7 @@ def train_predict_analyze_pipe(
         prediction_output_dir = predictions_dir / module_file.stem
         train_pred_path = prediction_output_dir/ "train_predictions.parquet"
         val_pred_dir = prediction_output_dir / "val_predictions"
+        test_pred_dir = prediction_output_dir / "test_predictions"
 
         if not prediction_output_dir.exists():
             print(f"⏭️ {module_file.stem} не уже существует, обучаем")
@@ -37,11 +39,12 @@ def train_predict_analyze_pipe(
             # Predictions
             prediction_output_dir.mkdir(parents=True,exist_ok=True)
 
-            train_predictions,vals_predictions = module.train_predict(train_path,val_paths)
+            train_predictions,vals_predictions,tests_predictions = module.train_predict(train_path,val_paths,test_paths)
 
 
             # Save predictions
             val_pred_dir.mkdir(parents=True,exist_ok=True)
+            test_pred_dir.mkdir(parents=True,exist_ok=True)
 
             if len(val_paths)!=len(vals_predictions):
                 raise ValueError(
@@ -55,9 +58,15 @@ def train_predict_analyze_pipe(
 
                 val_predictions = pd.DataFrame({"prediction": val_predictions})
                 val_predictions.to_parquet(val_pred_path, index=False)
- 
 
-                    # Save predictions
+            for test_path,test_predictions in zip(test_paths,tests_predictions):
+
+                dataset_name = test_path.parent.parent.name
+                test_pred_path = test_pred_dir / f"{dataset_name}_test_preds.parquet"
+
+                test_predictions = pd.DataFrame({"prediction": test_predictions})
+                test_predictions.to_parquet(test_pred_path, index=False)
+
             train_predictions = pd.DataFrame({"prediction": train_predictions})
 
             train_predictions.to_parquet(train_pred_path, index=False)
@@ -72,6 +81,18 @@ def train_predict_analyze_pipe(
                 y_data_path=val_path,
                 pred_data_path=val_pred_path,
                 split = "val",
+                binary = binary,
+                name = dataset_name
+            )  
+        for test_path in test_paths:
+
+            dataset_name = test_path.parent.parent.name
+            test_pred_path = test_pred_dir / f"{dataset_name}_test_preds.parquet"
+
+            analyze_preds.analyze_preds(
+                y_data_path=test_path,
+                pred_data_path=test_pred_path,
+                split = "test",
                 binary = binary,
                 name = dataset_name
             )  
