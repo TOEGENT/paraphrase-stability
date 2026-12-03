@@ -13,11 +13,11 @@ def train_predict(train_path: Path, val_paths: list[Path], test_paths: list[Path
 
     # 2. Векторизация
     vectorizer = TfidfVectorizer(max_features=5000)
-    X_train = vectorizer.fit_transform(train_df["prompt"] + " " + train_df["answer"])
+    X_train = vectorizer.fit_transform(train_df["prompt"])
     y_train = train_df["k_over_N"].values
 
-    X_vals = [vectorizer.transform(val["prompt"] + " " + val["answer"]) for val in vals]
-    X_tests = [vectorizer.transform(test["prompt"] + " " + test["answer"]) for test in tests]
+    X_vals = [vectorizer.transform(val["prompt"]) for val in vals]
+    X_tests = [vectorizer.transform(test["prompt"] ) for test in tests]
 
     # 3. Масштабирование
     scaler = StandardScaler(with_mean=False)

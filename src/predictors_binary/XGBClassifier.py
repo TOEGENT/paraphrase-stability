@@ -17,14 +17,14 @@ def train_predict(train_path: Path, val_paths: list[Path], test_paths: list[Path
     # 3. Создание эмбеддингов
     print("Creating embeddings for Train...")
     X_train = model_emb.encode(
-        (train_df["prompt"] + " " + train_df["answer"]).tolist(),
+        (train_df["prompt"]).tolist(),
         show_progress_bar=True
     )
 
     print("Creating embeddings for Val...")
     X_vals = [
         model_emb.encode(
-            (val["prompt"] + " " + val["answer"]).tolist(),
+            (val["prompt"]).tolist(),
             show_progress_bar=True
         )
         for val in vals
@@ -33,7 +33,7 @@ def train_predict(train_path: Path, val_paths: list[Path], test_paths: list[Path
     print("Creating embeddings for Test...")
     X_tests = [
         model_emb.encode(
-            (test["prompt"] + " " + test["answer"]).tolist(),
+            (test["prompt"]).tolist(),
             show_progress_bar=True
         )
         for test in tests

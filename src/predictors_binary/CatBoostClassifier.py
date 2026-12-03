@@ -13,14 +13,14 @@ def train_predict(train_path: Path, val_paths: list[Path],test_paths: list[Path]
 
     # 3. Векторизация
     vectorizer = TfidfVectorizer(max_features=5000)
-    X_train = vectorizer.fit_transform(train_df["prompt"] + " " + train_df["answer"])
+    X_train = vectorizer.fit_transform(train_df["prompt"])
 
     X_vals = [
-        vectorizer.transform(val["prompt"] + " " + val["answer"])
+        vectorizer.transform(val["prompt"])
         for val in vals
     ]
     X_tests = [
-        vectorizer.transform(test["prompt"] + " " + test["answer"])
+        vectorizer.transform(test["prompt"])
         for test in tests
     ]
     # 4. Обучение классификатора
