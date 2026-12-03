@@ -9,8 +9,8 @@ def build_binary_diagnostics(y_data_path, pred_data_path):
     y_df = pd.read_parquet(y_data_path)
     pred_df = pd.read_parquet(pred_data_path)
 
-    # Бинарный таргет: 1 = стабильный (k=24), 0 = нестабильный (k<24)
-    y_true = (y_df["k_over_N"].values == 1.0).astype(int)
+  
+    y_true = (y_df["k_over_N"].values >= config.BINARY_THRESHOLD).astype(int)
 
     # Вероятность класса 1 (если модель отдала только prediction — используем его)
     if "proba" in pred_df.columns:
