@@ -23,7 +23,7 @@ def calculate_binary_metrics(y_data_path, pred_data_path):
     pred_df = pd.read_parquet(pred_data_path)
 
     # 1. Бинарный таргет
-    y_true = (y_df["k_over_N"].values == 1.0).astype(int)
+    y_true = (y_df["k_over_N"].values == config.BINARY_THRESHOLD).astype(int)
 
     # 2. Вероятности от модели
     # Поддерживаем оба варианта: колонка "proba" или "prediction" (если там вероятности)
