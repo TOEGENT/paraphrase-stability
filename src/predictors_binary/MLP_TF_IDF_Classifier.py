@@ -49,13 +49,10 @@ def train_predict(train_path: Path, val_paths: list[Path], test_paths: list[Path
     model.fit(X_train_scaled, y_train)
 
     # 6. Предсказание
-    train_preds = model.predict(X_train_scaled)
-    train_proba = model.predict_proba(X_train_scaled)[:, 1]
+    train_preds = model.predict_proba(X_train_scaled)[:,1]
 
-    vals_preds = [model.predict(X_val_scaled) for X_val_scaled in X_vals_scaled]
-    vals_proba = [model.predict_proba(X_val_scaled)[:, 1] for X_val_scaled in X_vals_scaled]
+    vals_preds = [model.predict_proba(X_val_scaled)[:,1] for X_val_scaled in X_vals_scaled]
 
-    tests_preds = [model.predict(X_test_scaled) for X_test_scaled in X_tests_scaled]
-    tests_proba = [model.predict_proba(X_test_scaled)[:, 1] for X_test_scaled in X_tests_scaled]
+    tests_preds = [model.predict_proba(X_test_scaled)[:,1] for X_test_scaled in X_tests_scaled]
 
     return train_preds, vals_preds, tests_preds
