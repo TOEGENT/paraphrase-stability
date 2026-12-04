@@ -1,18 +1,18 @@
 {
-    "roc_auc": 0.591370458135861,
-    "accuracy": 0.85595703125,
-    "f1_class0": 0.3091334894613583,
-    "precision_class0": 0.9850746268656716,
-    "recall_class0": 0.18333333333333332,
-    "f1_class1": 0.9195966203325157,
-    "precision_class1": 0.8515901060070671,
+    "roc_auc": 0.8828034491837808,
+    "accuracy": 0.85791015625,
+    "f1_class0": 0.3248259860788863,
+    "precision_class0": 0.9859154929577465,
+    "recall_class0": 0.19444444444444445,
+    "f1_class1": 0.9206002728512961,
+    "precision_class1": 0.8533131006575619,
     "recall_class1": 0.9994075829383886,
-    "positive_rate_pred": 0.96728515625,
+    "positive_rate_pred": 0.96533203125,
     "positive_rate_true": 0.82421875,
     "confusion_matrix": [
         [
-            66,
-            294
+            70,
+            290
         ],
         [
             1,

@@ -1,5 +1,5 @@
 {
-    "roc_auc": 0.4990512333965844,
+    "roc_auc": 0.5239374653658209,
     "accuracy": 0.821875,
     "f1_class0": 0.0,
     "precision_class0": 0.0,
