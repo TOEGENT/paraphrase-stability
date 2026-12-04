@@ -95,18 +95,17 @@ def analyze_k_stability(dataset_path: Path):
 
     # График 3: correct vs incorrect
     plt.figure(figsize=(6, 5))
-    labels = [
-        "Incorrect" if k == 0 else "Correct"
-        for k in sorted(correct_counts.keys())
-    ]
+
+    labels = ["Incorrect", "Correct"]
     values = [
-        correct_counts[k]
-        for k in sorted(correct_counts.keys())
+        n_incorrect,
+        n_correct
     ]
 
     plt.bar(labels, values, edgecolor="black")
     plt.ylabel("count")
     plt.title("Correct vs Incorrect")
+
     plt.tight_layout()
     plt.savefig(out_path / "correct_incorrect.png", dpi=150)
     plt.close()
