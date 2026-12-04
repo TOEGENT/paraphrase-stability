@@ -37,8 +37,8 @@ def train_predict(train_path: Path, val_paths: list[Path], test_paths: list[Path
     model.fit(X_train, y_train)
 
     # 5. Предсказание
-    train_preds = model.predict_proba(X_train)
-    vals_preds = [model.predict_proba(X_val) for X_val in X_vals]
-    tests_preds = [model.predict_proba(X_test) for X_test in X_tests]
+    train_preds = model.predict_proba(X_train)[:,1]
+    vals_preds = [model.predict_proba(X_val)[:,1] for X_val in X_vals]
+    tests_preds = [model.predict_proba(X_test)[:,1] for X_test in X_tests]
 
     return train_preds, vals_preds, tests_preds
