@@ -76,7 +76,7 @@ for train_binar_k_path,train_cont_k_path in zip(binary_train_paths,cont_train_pa
         train_cont_k_path, cont_val_paths,cont_test_paths, predictions_dir_cont_k,predictors_dir_cont_k,binary=False
     )
     train_predict_analyze_pipe.train_predict_analyze_pipe(
-        train_binar_k_path, binary_val_paths,cont_test_paths, predictions_dir_binary_k,predictors_dir_binary_k,binary=True
+        train_binar_k_path, binary_val_paths,binary_test_paths, predictions_dir_binary_k,predictors_dir_binary_k,binary=True
     )
 
     
